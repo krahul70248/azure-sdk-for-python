@@ -182,6 +182,49 @@ class CaseInsensitiveSet(set):
             for item in other:
                 self.add(item)
 
+    def difference_update(self, *others):
+        for other in others:
+            for item in list(other):
+                self.discard(item)
+
+    def intersection_update(self, *others):
+        for other in others:
+            keep = {item.lower() for item in other}
+            for item in list(self):
+                if item.lower() not in keep:
+                    self.discard(item)
+
+    def symmetric_difference_update(self, other):
+        for item in CaseInsensitiveSet(other):
+            if item in self:
+                self.discard(item)
+            else:
+                self.add(item)
+
+    def __ior__(self, other):
+        if not isinstance(other, (set, frozenset)):
+            return NotImplemented
+        self.update(other)
+        return self
+
+    def __isub__(self, other):
+        if not isinstance(other, (set, frozenset)):
+            return NotImplemented
+        self.difference_update(other)
+        return self
+
+    def __iand__(self, other):
+        if not isinstance(other, (set, frozenset)):
+            return NotImplemented
+        self.intersection_update(other)
+        return self
+
+    def __ixor__(self, other):
+        if not isinstance(other, (set, frozenset)):
+            return NotImplemented
+        self.symmetric_difference_update(other)
+        return self
+
     def clear(self):
         super().clear()
         self._lower_to_original = {}
